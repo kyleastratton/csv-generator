@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CSV Test Data Generator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<h1>CSV Test Data Generator</h1>
+
+<section>
+  <label>Rows:
+    <input type="number" id="rowCount" value="10" min="1" />
+  </label>
+</section>
+
+<section id="columns"></section>
+
+<button id="addColumn">➕ Add Column</button>
+<button id="generate">⚙️ Generate CSV</button>
+<button id="download">⬇️ Download CSV</button>
+
+<h2>Preview</h2>
+<pre id="preview"></pre>
+
+<script src="app.js"></script>
+</body>
+</html>
