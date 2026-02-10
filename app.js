@@ -1,66 +1,92 @@
+"use strict";
+
+const DEFAULT_HEADERS = {
+  int: "Random Int",
+  amount: "Amount",
+  pattern: "Code",
+  date: "Date",
+  list: "Value",
+};
 const columnsEl = document.getElementById("columns");
 const previewEl = document.getElementById("preview");
 
 let columns = [];
 
-function addColumn() {
-  const col = {
-    id: crypto.randomUUID(),
-    header: "",
-    type: "int",
-    config: {},
-  };
-  columns.push(col);
-  renderColumns();
-}
-
 function renderColumns() {
   columnsEl.innerHTML = "";
 
   columns.forEach((col, index) => {
-    const div = document.createElement("div");
-    div.className = "column";
+    const card = document.createElement("div");
+    card.className = "column";
 
-    div.innerHTML = `
-      <label>Header
-        <input value="${col.header}" />
-      </label>
-
-      <label>Type
+    card.innerHTML = `
+      <div class="column-header">
+        <input placeholder="Header name">
         <select>
           <option value="int">Random Int</option>
           <option value="amount">Random Amount</option>
-          <option value="pattern">Pattern String</option>
+          <option value="pattern">Pattern</option>
           <option value="date">Random Date</option>
-          <option value="list">Random From List</option>
+          <option value="list">From List</option>
         </select>
-      </label>
+        <button class="move-up">↑</button>
+        <button class="move-down">↓</button>
+        <button class="danger">✕</button>
 
+      </div>
       <div class="config"></div>
-      <button class="remove">❌ Remove</button>
     `;
 
-    const headerInput = div.querySelector("input");
-    const typeSelect = div.querySelector("select");
-    const configEl = div.querySelector(".config");
+    const headerInput = card.querySelector("input");
+    const typeSelect = card.querySelector("select");
+    const removeBtn = card.querySelector(".danger");
+    const configEl = card.querySelector(".config");
+    const upBtn = card.querySelector(".move-up");
+    const downBtn = card.querySelector(".move-down");
 
+    upBtn.disabled = index === 0;
+    downBtn.disabled = index === columns.length - 1;
+
+    upBtn.onclick = () => {
+      [columns[index - 1], columns[index]] = [
+        columns[index],
+        columns[index - 1],
+      ];
+      renderColumns();
+    };
+
+    downBtn.onclick = () => {
+      [columns[index + 1], columns[index]] = [
+        columns[index],
+        columns[index + 1],
+      ];
+      renderColumns();
+    };
+
+    // Restore state
     headerInput.value = col.header;
     typeSelect.value = col.type;
 
     headerInput.oninput = (e) => (col.header = e.target.value);
+
     typeSelect.onchange = (e) => {
       col.type = e.target.value;
       col.config = {};
+
+      if (!col.header) {
+        col.header = DEFAULT_HEADERS[col.type] || "";
+      }
+
       renderColumns();
     };
 
-    div.querySelector(".remove").onclick = () => {
+    removeBtn.onclick = () => {
       columns.splice(index, 1);
       renderColumns();
     };
 
     renderConfig(col, configEl);
-    columnsEl.appendChild(div);
+    columnsEl.appendChild(card);
   });
 }
 
@@ -68,99 +94,216 @@ function renderConfig(col, el) {
   el.innerHTML = "";
 
   if (col.type === "int") {
+    col.config.min ??= 1;
+    col.config.max ??= 100;
+
     el.innerHTML = `
-      <input placeholder="Min" type="number">
-      <input placeholder="Max" type="number">
+      <div class="config-row">
+        <input type="number" placeholder="Min">
+        <input type="number" placeholder="Max">
+      </div>
     `;
+
     const [min, max] = el.querySelectorAll("input");
+    min.value = col.config.min;
+    max.value = col.config.max;
+
     min.oninput = () => (col.config.min = +min.value);
     max.oninput = () => (col.config.max = +max.value);
   }
 
   if (col.type === "amount") {
+    col.config.min ??= 0;
+    col.config.max ??= 1000;
+    col.config.decimals ??= 2;
+
     el.innerHTML = `
-      <input placeholder="Min" type="number">
-      <input placeholder="Max" type="number">
-      <input placeholder="Decimals" type="number" value="2">
+      <div class="config-row">
+        <input type="number" placeholder="Min">
+        <input type="number" placeholder="Max">
+        <input type="number" placeholder="Decimals">
+      </div>
     `;
+
     const [min, max, dec] = el.querySelectorAll("input");
+    min.value = col.config.min;
+    max.value = col.config.max;
+    dec.value = col.config.decimals;
+
     min.oninput = () => (col.config.min = +min.value);
     max.oninput = () => (col.config.max = +max.value);
     dec.oninput = () => (col.config.decimals = +dec.value);
   }
 
   if (col.type === "pattern") {
+    col.config.pattern ??= "AAANNN";
+
     el.innerHTML = `<input placeholder="Pattern (AAANNN)">`;
-    el.querySelector("input").oninput = (e) =>
-      (col.config.pattern = e.target.value);
+    const input = el.querySelector("input");
+    input.value = col.config.pattern;
+    input.oninput = () => (col.config.pattern = input.value);
   }
 
   if (col.type === "date") {
+    col.config.start ??= "2026-01-01";
+    col.config.end ??= "2026-01-31";
+
     el.innerHTML = `
-      <input type="date">
-      <input type="date">
+      <div class="config-row">
+        <input type="date">
+        <input type="date">
+      </div>
     `;
+
     const [start, end] = el.querySelectorAll("input");
+    start.value = col.config.start;
+    end.value = col.config.end;
+
     start.onchange = () => (col.config.start = start.value);
     end.onchange = () => (col.config.end = end.value);
   }
 
   if (col.type === "list") {
+    col.config.values ??= [];
+
     el.innerHTML = `<textarea placeholder="Comma-separated values"></textarea>`;
-    el.querySelector("textarea").oninput = (e) =>
-      (col.config.values = e.target.value.split(",").map((v) => v.trim()));
+    const ta = el.querySelector("textarea");
+    ta.value = col.config.values.join(", ");
+    ta.oninput = () =>
+      (col.config.values = ta.value.split(",").map((v) => v.trim()));
   }
-}
-
-function generateValue(col) {
-  const c = col.config;
-
-  if (col.type === "int") return rand(c.min, c.max);
-
-  if (col.type === "amount") return rand(c.min, c.max).toFixed(c.decimals ?? 2);
-
-  if (col.type === "pattern")
-    return c.pattern.replace(/[AN]/g, (ch) =>
-      ch === "A" ? String.fromCharCode(65 + rand(0, 25)) : rand(0, 9),
-    );
-
-  if (col.type === "date") {
-    const t = rand(new Date(c.start).getTime(), new Date(c.end).getTime());
-    return new Date(t).toISOString().split("T")[0];
-  }
-
-  if (col.type === "list") return c.values[rand(0, c.values.length - 1)];
-
-  return "";
 }
 
 function rand(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function generateCSV() {
-  const rows = +document.getElementById("rowCount").value;
-  let csv = columns.map((c) => c.header).join(",") + "\n";
+function generateValue(col) {
+  const c = col.config;
 
-  for (let i = 0; i < rows; i++) {
-    const row = columns.map((c) => generateValue(c));
-    csv += row.join(",") + "\n";
+  switch (col.type) {
+    case "int":
+      return rand(c.min, c.max);
+
+    case "amount": {
+      const value =
+        rand(
+          c.min * Math.pow(10, c.decimals),
+          c.max * Math.pow(10, c.decimals),
+        ) / Math.pow(10, c.decimals);
+
+      return value.toFixed(c.decimals);
+    }
+
+    case "pattern":
+      return c.pattern.replace(/[AN]/g, (ch) =>
+        ch === "A" ? String.fromCharCode(65 + rand(0, 25)) : rand(0, 9),
+      );
+
+    case "date": {
+      const t = rand(new Date(c.start).getTime(), new Date(c.end).getTime());
+      return new Date(t).toISOString().split("T")[0];
+    }
+
+    case "list":
+      return c.values[rand(0, c.values.length - 1)];
+
+    default:
+      return "";
   }
-
-  previewEl.textContent = csv;
-  return csv;
 }
 
-document.getElementById("addColumn").onclick = addColumn;
-document.getElementById("generate").onclick = generateCSV;
+function generateCSVData() {
+  const rows = +document.getElementById("rowCount").value;
+  const data = [];
+
+  data.push(columns.map((c) => c.header || ""));
+
+  for (let i = 0; i < rows; i++) {
+    data.push(columns.map(generateValue));
+  }
+
+  return data;
+}
+
+function renderPreview(data) {
+  previewEl.innerHTML = "";
+
+  data.slice(0, 15).forEach((row) => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "csv-row";
+
+    row.forEach((cell, i) => {
+      const span = document.createElement("span");
+      span.className = `csv-cell col-${i % 7}`;
+      span.textContent = cell;
+      rowEl.appendChild(span);
+    });
+
+    if (typeof cell === "number") {
+      span.classList.add("csv-number");
+    }
+
+    previewEl.appendChild(rowEl);
+  });
+}
+
+function toCSV(data) {
+  return data
+    .map((row) =>
+      row
+        .map((cell) => {
+          if (typeof cell === "number") {
+            return cell; // ← no quotes
+          }
+
+          const text = String(cell).replace(/"/g, '""');
+          return `"${text}"`;
+        })
+        .join(","),
+    )
+    .join("\n");
+}
+
+function addColumn() {
+  console.log("Adding column");
+  columns.push({
+    id: crypto.randomUUID(),
+    type: "int",
+    header: DEFAULT_HEADERS.int,
+    config: { min: 1, max: 100 },
+  });
+  renderColumns();
+}
+
+function regeneratePreview() {
+  const data = generateCSVData();
+  renderPreview(data);
+}
 
 document.getElementById("download").onclick = () => {
-  const csv = generateCSV();
+  const data = generateCSVData();
+  const csv = toCSV(data);
   const blob = new Blob([csv], { type: "text/csv" });
+
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "test-data.csv";
   a.click();
 };
+
+document.getElementById("download").onclick = () => {
+  const data = generateCSVData();
+  const csv = toCSV(data);
+  const blob = new Blob([csv], { type: "text/csv" });
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "test-data.csv";
+  a.click();
+};
+
+document.getElementById("addColumn").onclick = addColumn;
+document.getElementById("generate").onclick = regeneratePreview;
 
 addColumn();

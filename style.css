@@ -1,28 +1,126 @@
 body {
-  font-family: sans-serif;
-  padding: 20px;
-  max-width: 1000px;
-  margin: auto;
+  font-family: system-ui, sans-serif;
+  background: #f7f8fa;
+  padding: 30px;
 }
 
-.column {
-  border: 1px solid #ccc;
-  padding: 10px;
+h1 {
   margin-bottom: 10px;
 }
 
-.column input,
-.column select {
-  margin: 4px 0;
+section {
+  margin-bottom: 20px;
+}
+
+#columns {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.column {
+  background: #fff;
+  border-radius: 6px;
+  padding: 14px;
+  border: 1px solid #ddd;
+}
+
+.column-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.column-header input {
+  flex: 1 1 auto;      /* take remaining space */
+  min-width: 180px;    /* never collapse */
+}
+
+.column-header select {
+  width: 160px;
+  flex-shrink: 0;
+}
+
+.column-header button {
+  flex-shrink: 0;
+}
+
+
+label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input, select, textarea {
+  padding: 6px;
+  font-size: 14px;
   width: 100%;
 }
 
+.config-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
 button {
-  margin: 10px 5px 10px 0;
+  padding: 6px 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button.danger {
+  background: #ffe5e5;
+  border: 1px solid #ffb3b3;
 }
 
 pre {
-  background: #f4f4f4;
-  padding: 10px;
+  background: #111;
+  color: #0f0;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.csv-preview {
+  background: #0f111a;
+  color: #c7c7c7;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  padding: 12px;
+  border-radius: 6px;
   overflow-x: auto;
+  white-space: pre;
+}
+
+.csv-row {
+  display: block;
+}
+
+.csv-cell {
+  padding-right: 12px;
+  display: inline-block;
+}
+
+/* Column color palette */
+.col-0 { color: #ff9d00; }
+.col-1 { color: #4ec9b0; }
+.col-2 { color: #c586c0; }
+.col-3 { color: #9cdcfe; }
+.col-4 { color: #dcdcaa; }
+.col-5 { color: #f44747; }
+.col-6 { color: #b5cea8; }
+
+.csv-number {
+  font-weight: 600;
+}
+
+.column-header button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.column-header button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
